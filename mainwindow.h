@@ -1,0 +1,61 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+
+#include <QMainWindow>
+#include <QDialog>
+#include <QMenuBar>
+#include <QMenu>
+#include <QAction>
+#include <QMessageBox>
+#include <QLineEdit>
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT// این برای خود برنامه کیوت است و میگوید این کلاس قرار است از ویژگی های پیشرفته استفاده کند
+
+public://تعریف کانستراکتور و دیستراکتور
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private slots:
+    // تابع‌هایی که هنگام کلیک روی گزینه‌ها اجرا می‌شوند
+    void onNewFileTriggered();
+    void onOpenFileTriggered();
+    void onExitTriggered();
+    void onAboutTriggered();
+
+private:
+    // تعریف منو
+    QMenu *fileMenu;
+    QMenu *helpMenu;
+
+     // تعریف کزینه های منو
+    QAction *newAction;
+    QAction *openAction;
+    QAction *exitAction;
+    QAction *aboutAction;
+
+    void createMenus(); // تابع کمکی برای ساخت منو
+};
+
+class SimulationSize : public QDialog
+{
+    Q_OBJECT
+
+public:
+    SimulationSize(QWidget *parent = nullptr);
+    int getWidth() const;
+    int getHeight() const;
+
+private:
+    QLineEdit *widthInput;
+    QLineEdit *heightInput;
+    QPushButton *okButton;
+    QPushButton *cancelButton;
+};
+#endif // MAINWINDOW_H
