@@ -16,6 +16,10 @@ public:
 
     // key events
     void keyPressEvent(QKeyEvent *event) override;
+
+    // mouse events
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
 };
 
 #endif
