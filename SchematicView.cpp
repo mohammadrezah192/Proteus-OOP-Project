@@ -7,32 +7,52 @@
 #include <QMouseEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QScrollBar>
+#include <QStatusBar>
+#include <QLabel>
+#include <QToolTip>
 
 using namespace std;
 
 SchematicView::SchematicView(QWidget *parent) : QGraphicsView(parent)
 {
+    zoomFactor = 1.1;
     currentZoom = 1.0;
     isPanning = false;
+    setMouseTracking(true); // when mouse is moving --> defining cursor position
 }
 
 void SchematicView::wheelEvent(QWheelEvent *event)
 {
-    if (QApplication::keyboardModifiers() && Qt::ControlModifier) { // ctrl + scroll to zoom in/out
+    if (event->modifiers() & Qt::ControlModifier) { // ctrl + scroll to zoom in/out
         // qDebug() << "Ctrl + scroll" << Qt::endl;
         if (event->angleDelta().y() > 0) {
-            if (currentZoom < 4.0) { // max zoom will be 400%
-                scale(1.15,1.15);
-                currentZoom *= 1.15;
+            if (currentZoom < 5.0) { // max zoom will be 500%
+                scale(zoomFactor,zoomFactor);
+                currentZoom *= zoomFactor;
+            }
+
+            else { // I must show this message in a new opened window not in terminal
+                // qDebug() << "Maximum zoom is 500% !!" << Qt::endl;
+                QToolTip::showText(event->globalPosition().toPoint(),"Maximum zoom is 500%");
+                return;
             }
         }
 
         else {
             if (currentZoom > 0.2) { // min zoom = 20%
-                scale(1.0/1.15, 1.0/1.15);
-                currentZoom /= 1.15;
+                scale(1.0/zoomFactor, 1.0/zoomFactor);
+                currentZoom /= zoomFactor;
+            }
+
+            else { // I must show this message in a new opened window not in terminal
+                // qDebug() << "Minimum zoom is 20% !!" << Qt::endl;
+                QToolTip::showText(event->globalPosition().toPoint(),"Minimum zoom is 20%");
+                return;
             }
         }
+
+        // qDebug() << "Zoom =" << qRound(currentZoom * 100);
+        emit zoomChanging(int(currentZoom * 100));
     }
 
     else { // normal scrolling
@@ -45,6 +65,7 @@ void SchematicView::resetZoom()
 {
     resetTransform();
     currentZoom = 1.0;
+    emit zoomChanging(100);
 }
 
 void SchematicView::keyPressEvent(QKeyEvent *event)
@@ -74,6 +95,10 @@ void SchematicView::mousePressEvent(QMouseEvent *event)
 
 void SchematicView::mouseMoveEvent(QMouseEvent *event)
 {
+    // mouse move event
+    QPointF scenePosition = mapToScene(event->pos());
+    emit cursorPositionChanging(scenePosition);
+
     if (isPanning) { // means that now user wants to move around the scene
         // turning the position to QPoint type
         QPoint delta = event->pos() - lastMousePosition;
