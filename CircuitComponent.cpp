@@ -16,27 +16,30 @@ CircuitComponent::CircuitComponent(const QPixmap &pixmap) : QGraphicsPixmapItem(
     setFlag(ItemSendsGeometryChanges); // calls itemChange function
     setFlag(ItemIsFocusable); // to allow keyboard actions
 
-    setCursor(Qt::OpenHandCursor); // opne hand cursor shape for selecting in order to dragging
+    setCursor(Qt::OpenHandCursor); // opne hand cursor shape for selecting
 }
 
 void CircuitComponent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
-    // deleting Qt default's border selection
+    // deleting Qt default bounding box
     QStyleOptionGraphicsItem new_option(*option);
     new_option.state &= ~QStyle::State_Selected;
 
     QGraphicsPixmapItem::paint(painter, &new_option, widget);
 
     if (isSelected()) {
-        QPen pen(Qt::red);
-        pen.setWidth(2);
+        QPen pen(Qt::red); // color of the border
+        pen.setWidth(2); // width of the border
         // pen.setStyle(Qt::DashDotDotLine);
         // pen.setStyle(Qt::DashLine);
-        pen.setStyle(Qt::DotLine);
+        pen.setStyle(Qt::DotLine); // style of the border
 
         painter->setPen(pen);
+
+        painter->setBrush(QColor(255,130,130,40)); // inside color of the border (light red)
+
         // painter->drawRect(boundingRect());
-        painter->drawRoundedRect(boundingRect(),8,8);
+        painter->drawRoundedRect(boundingRect(),8,8); // drawing the border in a smooth way
     }
 }
 
@@ -72,7 +75,7 @@ void CircuitComponent::keyPressEvent(QKeyEvent *event)
 
 void CircuitComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    setCursor(Qt::ClosedHandCursor); // when an element selected
+    setCursor(Qt::ClosedHandCursor); // when an element selected and user wants to drag
 
     QGraphicsPixmapItem::mousePressEvent(event);
 }
