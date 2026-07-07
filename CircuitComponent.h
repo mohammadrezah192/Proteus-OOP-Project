@@ -6,7 +6,7 @@
 
 class CircuitComponent : public QGraphicsPixmapItem{
 public:
-    explicit CircuitComponent(const QPixmap &pixmap);
+    CircuitComponent(const QPixmap &pixmap);
 
     // red border appears when user select
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
