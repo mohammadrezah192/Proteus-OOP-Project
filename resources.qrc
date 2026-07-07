@@ -1,10 +1,22 @@
 <RCC>
     <qresource prefix="/">
-        <file>resources/resistor.png</file>
-        <file>resources/capacitor.png</file>
-        <file>resources/inductor.png</file>
-        <file>resources/GND.png</file>
-        <file>resources/VDC_source.png</file>
-        <file>resources/voltage_source.png</file>
+        <file>resources/battery2.png</file>
+        <file>resources/battery3.png</file>
+        <file>resources/battery4.png</file>
+        <file>resources/capacitor2.png</file>
+        <file>resources/capacitor3.png</file>
+        <file>resources/capacitor4.png</file>
+        <file>resources/GND2.png</file>
+        <file>resources/GND3.png</file>
+        <file>resources/inductor2.png</file>
+        <file>resources/inductor3.png</file>
+        <file>resources/inductor4.png</file>
+        <file>resources/resistor2.png</file>
+        <file>resources/resistor3.png</file>
+        <file>resources/resistor4.png</file>
+        <file>resources/voltageSource2.png</file>
+        <file>resources/voltageSource3.png</file>
+        <file>resources/voltageSource4.png</file>
     </qresource>
+    <qresource prefix="/new/prefix1"/>
 </RCC>
