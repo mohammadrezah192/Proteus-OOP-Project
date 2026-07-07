@@ -6,7 +6,7 @@
 class SchematicScene : public QGraphicsScene{
     Q_OBJECT
 public:
-    explicit SchematicScene(QObject *parent = nullptr);
+    SchematicScene(QObject *parent = nullptr);
 
     void drawBackground(QPainter *painter,const QRectF &rect) override;
 
