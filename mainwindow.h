@@ -13,6 +13,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QWidget>
 
 class MainWindow : public QMainWindow
 {
@@ -40,7 +41,12 @@ private:
     QAction *exitAction;
     QAction *aboutAction;
 
+    //تعریف گزینه های روی خود صفحه برنامه
+    QPushButton *centerNewButton;
+    QPushButton *centerOpenButton;
+
     void createMenus(); // تابع کمکی برای ساخت منو
+    void createCenterWidgets(); //تابع برای چیدمان دکمه های منو در صفحه اصلی
 };
 
 class SimulationSize : public QDialog

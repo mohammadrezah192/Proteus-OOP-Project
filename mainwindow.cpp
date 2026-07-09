@@ -10,6 +10,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     // ساخت و تنظیم منوها
     createMenus();
+    createCenterWidgets(); //ساخت دکمه های وسط صفحه
 }
 
 MainWindow::~MainWindow() {}
@@ -43,6 +44,45 @@ void MainWindow::createMenus()
 
     helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->addAction(aboutAction);
+}
+
+
+
+void MainWindow::createCenterWidgets() // تابع برای تعریف گزینه های روی صفحه اصلی
+{
+    //اول باید با استفاده این کتابخونه یک فضا در صفحه اصلی برای دکمه های خواسته بسازیم
+    QWidget *centralWidget = new QWidget(this);
+    setCentralWidget(centralWidget);
+
+    // ساخت دکمه‌ها
+    centerNewButton = new QPushButton("New File", this);
+    centerOpenButton = new QPushButton("Open File", this);
+
+    // تنظیم ابعاد دکمه‌ها
+    centerNewButton->setMinimumSize(200, 50);
+    centerOpenButton->setMinimumSize(200, 50);
+
+    // مختصات‌دهی دستی و ثابت بر حسب پیکسل (طول، عرض)
+    centerNewButton->move(20, 260);   // مختصات دکمه اول
+    centerOpenButton->move(20, 310); // مختصات دکمه دوم
+
+    //اتصال دکمه های وسط صفحه اصلی به اسلات های قبلی برای گزینه های در منوی ببالا
+    connect(centerNewButton, &QPushButton::clicked, this, &MainWindow::onNewFileTriggered);
+    connect(centerOpenButton, &QPushButton::clicked, this, &MainWindow::onOpenFileTriggered);
+
+    //  چیدمان افقی برای قرارگیری دکمه‌ها کنار هم
+    //QHBoxLayout *buttonLayout = new QHBoxLayout();
+    //buttonLayout->addStretch(); // ایجاد فاصله از چپ
+    //buttonLayout->addWidget(centerNewButton);
+    //buttonLayout->addWidget(centerOpenButton);
+    //buttonLayout->addStretch(); // ایجاد فاصله از راست
+
+    //  چیدمان عمودی برای آوردن دکمه‌ها به وسط صفحه
+    //QVBoxLayout *mainCenterLayout = new QVBoxLayout(centralWidget);
+    //mainCenterLayout->addStretch(); // فاصله از بالا
+    //mainCenterLayout->addLayout(buttonLayout);
+    //mainCenterLayout->addStretch(); // فاصله از پایین
+    //buttonLayout->addStretch(); // برای اینکه دکمه ها در سمت راست باشند
 }
 
 //عملکرد گزینه ها
