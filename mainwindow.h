@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QWidget>
+#include <QListWidget>
 
 class MainWindow : public QMainWindow
 {
@@ -29,6 +30,7 @@ private slots:
     void onOpenFileTriggered();
     void onExitTriggered();
     void onAboutTriggered();
+    void onSettingTriggered();
 
 private:
     // تعریف منو
@@ -44,6 +46,11 @@ private:
     //تعریف گزینه های روی خود صفحه برنامه
     QPushButton *centerNewButton;
     QPushButton *centerOpenButton;
+    QPushButton *centerAboutButton;
+    QPushButton *centerSettingButton;
+    QPushButton *centerExitButton;
+
+    QListWidget *recentProjectsList;
 
     void createMenus(); // تابع کمکی برای ساخت منو
     void createCenterWidgets(); //تابع برای چیدمان دکمه های منو در صفحه اصلی

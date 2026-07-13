@@ -57,18 +57,39 @@ void MainWindow::createCenterWidgets() // تابع برای تعریف گزین�
     // ساخت دکمه‌ها
     centerNewButton = new QPushButton("New File", this);
     centerOpenButton = new QPushButton("Open File", this);
+    centerAboutButton = new QPushButton("About", this);
+    centerSettingButton = new QPushButton("Setting", this);
+    centerExitButton = new QPushButton("Exit", this);
 
     // تنظیم ابعاد دکمه‌ها
     centerNewButton->setMinimumSize(200, 50);
     centerOpenButton->setMinimumSize(200, 50);
+    centerAboutButton->setMinimumSize(200, 50);
+    centerSettingButton->setMinimumSize(200, 50);
+    centerExitButton->setMinimumSize(200, 50);
 
-    // مختصات‌دهی دستی و ثابت بر حسب پیکسل (طول، عرض)
-    centerNewButton->move(20, 260);   // مختصات دکمه اول
-    centerOpenButton->move(20, 310); // مختصات دکمه دوم
+    // مختصات‌دهی دستی و ثابت بر حسب پیکسل
+    centerNewButton->move(20,300);   // مختصات دکمه اول
+    centerOpenButton->move(230,300); // مختصات دکمه دوم
+    centerSettingButton->move(230,350);
+    centerExitButton->move(130,400);
+    centerAboutButton->move(20, 350);
 
-    //اتصال دکمه های وسط صفحه اصلی به اسلات های قبلی برای گزینه های در منوی ببالا
+    //اتصال دکمه های وسط صفحه اصلی به اسلات ها
     connect(centerNewButton, &QPushButton::clicked, this, &MainWindow::onNewFileTriggered);
     connect(centerOpenButton, &QPushButton::clicked, this, &MainWindow::onOpenFileTriggered);
+    connect(centerAboutButton, &QPushButton::clicked, this, &MainWindow::onAboutTriggered);
+    connect(centerExitButton, &QPushButton::clicked, this, &MainWindow::onExitTriggered);
+    connect(centerSettingButton, &QPushButton::clicked, this, &MainWindow::onSettingTriggered);
+
+    //ساخت مستطیل داخل صفحه اصلی برای بخش پروژه های اخیر
+    recentProjectsList = new QListWidget(this);
+
+    //چند ایتم برای داخل مستطیل که بعدا اونا رو پویا میکنم
+    recentProjectsList->addItem("project1");
+    recentProjectsList->addItem("Test");
+    recentProjectsList->addItem("project2");
+    recentProjectsList->setGeometry(600, 250, 600, 300); //مختصات و ابعاد مستطیل
 
     //  چیدمان افقی برای قرارگیری دکمه‌ها کنار هم
     //QHBoxLayout *buttonLayout = new QHBoxLayout();
@@ -105,6 +126,7 @@ void MainWindow::onOpenFileTriggered()
 {
   QMessageBox::information(this, " ", "گزینه Open file انتخاب شد.");
 }
+
 void MainWindow::onExitTriggered()
 {
     // بستن برنامه
@@ -116,6 +138,10 @@ void MainWindow::onAboutTriggered()
     QMessageBox::information(this,"  ", "گزینه about proteus انتخاب شد.");
 }
 
+void MainWindow::onSettingTriggered()
+{
+    QMessageBox::information(this, " ", "گزینه Setting انتخاب شد.");
+}
 
 
 
