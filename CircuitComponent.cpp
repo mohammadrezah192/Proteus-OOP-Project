@@ -1,11 +1,14 @@
 #include "CircuitComponent.h"
 #include "QGraphicsPixmapItem"
+#include "SchematicView.h"
 
+#include <iostream>
 #include <cmath>
 #include <QStyleOptionGraphicsItem>
 #include <QKeyEvent>
 #include <QPainter>
 #include <QGraphicsSceneMouseEvent>
+#include <QGuiApplication>
 
 using namespace std;
 
@@ -17,6 +20,16 @@ CircuitComponent::CircuitComponent(const QPixmap &pixmap) : QGraphicsPixmapItem(
     setFlag(ItemIsFocusable); // to allow keyboard actions
 
     setCursor(Qt::OpenHandCursor); // opne hand cursor shape for selecting
+
+    setTransformOriginPoint(boundingRect().center()); // rotating will accur with respect to the element origin
+    setAcceptHoverEvents(true); // for pins changing color (for wire)
+}
+
+QCursor CircuitComponent::getPencilCursor()
+{
+    static QCursor cursor(QPixmap(":/resources/pencilf.png").scaled(32,32, Qt::KeepAspectRatio, Qt::SmoothTransformation),2,30);
+
+    return cursor;
 }
 
 void CircuitComponent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
@@ -28,7 +41,7 @@ void CircuitComponent::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     QGraphicsPixmapItem::paint(painter, &new_option, widget);
 
     if (isSelected()) {
-        QPen pen(Qt::red); // color of the border
+        QPen pen(QColor(38,96,145,255)); // color of the border
         pen.setWidth(2); // width of the border
         // pen.setStyle(Qt::DashDotDotLine);
         // pen.setStyle(Qt::DashLine);
@@ -36,10 +49,18 @@ void CircuitComponent::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 
         painter->setPen(pen);
 
-        painter->setBrush(QColor(255,130,130,40)); // inside color of the border (light red)
+        painter->setBrush(QColor(0,189,255,40)); // inside color of the border (light red)
 
         // painter->drawRect(boundingRect());
         painter->drawRoundedRect(boundingRect(),8,8); // drawing the border in a smooth way
+    }
+    for (const Pin &pin : pins) {
+        if(pin.isHighlighted) {
+            painter->setBrush(Qt::red);
+            painter->setPen(Qt::NoPen);
+
+            painter->drawRect(pin.pinBox);
+        }
     }
 }
 
@@ -66,8 +87,14 @@ void CircuitComponent::keyPressEvent(QKeyEvent *event)
         delete this;
         return;
     }
-    if (event->key() == Qt::Key_R) { // rotating
-        this->setRotation(this->rotation() + 90);
+    else if (event->key() == Qt::Key_R) { // rotating with R key
+        rotate();
+    }
+    else if (event->key() == Qt::Key_H) { // mirroring with H key for horizontal mirroring
+        this->mirrorHorizontal();
+    }
+    else if (event->key() == Qt::Key_V) { // mirroring with V key for vertical mirroring
+        this->mirrorVertical();
     }
     else
         QGraphicsPixmapItem::keyPressEvent(event);
@@ -82,7 +109,79 @@ void CircuitComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 void CircuitComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
-    setCursor(Qt::OpenHandCursor); // when an element de-selected back to normal
+    setCursor(Qt::OpenHandCursor); // when an element de-selected it would be back to normal
 
     QGraphicsPixmapItem::mouseReleaseEvent(event);
+}
+
+void CircuitComponent::rotate()
+{
+    this->setRotation(this->rotation() + 90);
+    update(); // comes from QGraphicsItem class which means the item needs to be repainted
+}
+
+void CircuitComponent::mirrorHorizontal() // mirroring should fix
+{
+    QTransform transfer = transform();
+
+    transfer.scale(-1,1);
+
+    setTransform(transfer);
+
+    update(); // means the item needs to be repainted
+}
+
+void CircuitComponent::mirrorVertical() // mirroring should fix
+{
+    QTransform transfer = transform();
+
+    transfer.scale(1,-1);
+
+    setTransform(transfer);
+
+    update(); // means the item needs to be repainted
+}
+
+const QVector<Pin>& CircuitComponent::getPins() const
+{
+    return pins;
+}
+
+void CircuitComponent::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
+{
+    QPointF cursor = event->pos();
+
+    bool changed = false;
+    bool cursorOnPin = false;
+
+    for (Pin &pin : pins) {
+        bool isInside = pin.pinBox.contains(cursor);
+        if (isInside)
+            cursorOnPin = true;
+
+        if (pin.isHighlighted != isInside) {
+            pin.isHighlighted = isInside;
+            changed = true;
+        }
+    }
+
+    if (cursorOnPin)
+        setCursor(getPencilCursor()); // cursor with pencil shape here
+    else
+        setCursor(Qt::OpenHandCursor); // otherwise the cursor's shape will be open hand
+
+    if (changed)
+        update(); // means the item needs to be repainted
+
+    QGraphicsPixmapItem::hoverMoveEvent(event);
+}
+
+void CircuitComponent::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
+{
+    for (Pin &pin : pins)
+        pin.isHighlighted = false;
+
+    update(); // means the item needs to be repainted
+
+    QGraphicsPixmapItem::hoverLeaveEvent(event);
 }
