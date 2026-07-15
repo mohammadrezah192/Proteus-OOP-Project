@@ -8,6 +8,7 @@
 // headers
 class SchematicScene;
 class SchematicView;
+class CircuitComponent;
 class QLabel; // for status bar
 
 class MainWindow : public QMainWindow{
@@ -15,20 +16,18 @@ class MainWindow : public QMainWindow{
 public:
     MainWindow(QWidget *parent = nullptr);
 
-    void addElement(const QString &resource, const QPointF &position);
-
 private:
     SchematicScene *scene;
     SchematicView *view;
 
-    QLabel *zoomLabel;
-    QLabel *cursorPositionLabel;
+    QLabel *zoomLabel; // for status bar
+    QLabel *cursorPositionLabel; // for status bar
 
+    void addElement(CircuitComponent *componenet, QPointF position);
     void status_bar();
 
 private slots:
     void updateZoomLabel(int percent);
-
     void updateCursorPosition(const QPointF &position);
 };
 
