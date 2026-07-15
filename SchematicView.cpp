@@ -1,5 +1,6 @@
 #include "SchematicView.h"
 
+#include <iostream>
 #include <QWheelEvent>
 #include <QKeyEvent>
 #include <QApplication>
@@ -19,6 +20,12 @@ SchematicView::SchematicView(QWidget *parent) : QGraphicsView(parent)
     currentZoom = 1.0;
     isPanning = false;
     setMouseTracking(true); // when mouse is moving --> defining cursor position
+
+    // pencil shape for cursor
+    QPixmap cursorPixmap(":/resources/pencilf.png");
+    cursorPixmap = cursorPixmap.scaled(32,32,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    QCursor pencilCursor(cursorPixmap,2,30);
+    setCursor(pencilCursor);
 }
 
 void SchematicView::wheelEvent(QWheelEvent *event)
