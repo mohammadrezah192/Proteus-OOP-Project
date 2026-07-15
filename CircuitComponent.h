@@ -3,12 +3,26 @@
 
 #include <QGraphicsPixmapItem>
 #include <QStyleOptionGraphicsItem>
+#include <QVector>
+
+#include "Pin.h"
 
 class CircuitComponent : public QGraphicsPixmapItem{
+protected:
+    QVector<Pin> pins; // a vector for containing pins
+
+    virtual void initializePins() = 0;
+
+    // these 2 functions are for mouse hover around an element's pin
+    void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override;
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
+
+    static QCursor getPencilCursor(); // getting pencil shape for cursor
+
 public:
     CircuitComponent(const QPixmap &pixmap);
 
-    // red border appears when user select
+    // blue border appears when user select (bounding box)
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
     // limit movement will define in itemChange func
@@ -20,6 +34,13 @@ public:
     // mouse events
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
+
+    // rotation and mirroring
+    virtual void rotate();
+    virtual void mirrorHorizontal();
+    virtual void mirrorVertical();
+
+    const QVector<Pin>& getPins() const;
 };
 
-#endif
+#endif // CIRCUITCOMPONENT_H
