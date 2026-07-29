@@ -1,14 +1,19 @@
 #include "SchematicScene.h"
+#include "WireManager.h"
 
+#include <iostream>
 #include <QPainter>
 #include <cmath>
 #include <qgraphicsitem.h>
 #include <QKeyEvent>
+#include <QGraphicsSceneMouseEvent>
 
 using namespace std;
 
 SchematicScene::SchematicScene(QObject *parent) : QGraphicsScene(parent)
-{}
+{
+    wireManager = new WireManager(this);
+}
 
 void SchematicScene::drawBackground(QPainter *painter,const QRectF &window)
 {
@@ -43,7 +48,7 @@ void SchematicScene::drawBackground(QPainter *painter,const QRectF &window)
 
     // drawing a small filled circle at the origin to show user the origin
     painter->setBrush(Qt::darkGray);
-    painter->drawEllipse(QPointF(0, 0), 5, 5);
+    painter->drawEllipse(QPointF(0,0), 5, 5);
 }
 
 void SchematicScene::keyPressEvent(QKeyEvent *event)
@@ -55,5 +60,50 @@ void SchematicScene::keyPressEvent(QKeyEvent *event)
         }
         return;
     }
+
     QGraphicsScene::keyPressEvent(event);
+}
+
+WireManager* SchematicScene::getWireManager()
+{
+    return wireManager;
+}
+
+void SchematicScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
+{
+    if (wireManager) // while user is drawing a wire, continuously update its temporary endpoint
+        wireManager->mouseMoved(event->scenePos());
+
+    QGraphicsScene::mouseMoveEvent(event);
+}
+
+void SchematicScene::mousePressEvent(QGraphicsSceneMouseEvent *event)
+{
+    if(event->button() == Qt::RightButton) { // right click cancels wiring
+        wireManager->cancelWire();
+
+        event->accept(); // means the event was handled and doesn't need process any more
+
+        return;
+    }
+
+    else if (event->button() == Qt::LeftButton && wireManager->isDrawing()) { // when user wants to create a corner while wiring
+        QList<QGraphicsItem*> clickedItems = items(event->scenePos());
+
+        bool wireFound = false;
+
+        for (QGraphicsItem *item : clickedItems) { // finding a wire, in order to create corner or junction
+            if (dynamic_cast<Wire*>(item)) {
+                wireFound = true;
+                break;
+            }
+        }
+
+        if (wireFound)
+            wireManager->wireClicked(event->scenePos());
+        else
+            wireManager->leftClick_corner(event->scenePos());
+    }
+
+    QGraphicsScene::mousePressEvent(event);
 }
