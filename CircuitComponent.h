@@ -17,7 +17,12 @@ protected:
     void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override;
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
 
+    // keeping hovered pin pointer, then I can use it in hoverMoveEvent() func.
+    Pin* hoveredPin = nullptr;
+
     static QCursor getPencilCursor(); // getting pencil shape for cursor
+
+    void updatePinNodes();
 
 public:
     CircuitComponent(const QPixmap &pixmap);
