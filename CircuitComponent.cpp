@@ -1,6 +1,6 @@
 #include "CircuitComponent.h"
 #include "QGraphicsPixmapItem"
-#include "SchematicView.h"
+#include "SchematicScene.h"
 
 #include <iostream>
 #include <cmath>
@@ -8,7 +8,6 @@
 #include <QKeyEvent>
 #include <QPainter>
 #include <QGraphicsSceneMouseEvent>
-#include <QGuiApplication>
 
 using namespace std;
 
@@ -22,12 +21,13 @@ CircuitComponent::CircuitComponent(const QPixmap &pixmap) : QGraphicsPixmapItem(
     setCursor(Qt::OpenHandCursor); // opne hand cursor shape for selecting
 
     setTransformOriginPoint(boundingRect().center()); // rotating will accur with respect to the element origin
+    updatePinNodes();
     setAcceptHoverEvents(true); // for pins changing color (for wire)
 }
 
 QCursor CircuitComponent::getPencilCursor()
 {
-    static QCursor cursor(QPixmap(":/resources/pencilf.png").scaled(32,32, Qt::KeepAspectRatio, Qt::SmoothTransformation),2,30);
+    QCursor cursor(QPixmap(":/resources/pencil.png").scaled(32,32, Qt::KeepAspectRatio, Qt::SmoothTransformation),2,30);
 
     return cursor;
 }
@@ -49,7 +49,7 @@ void CircuitComponent::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 
         painter->setPen(pen);
 
-        painter->setBrush(QColor(0,189,255,40)); // inside color of the border (light red)
+        painter->setBrush(QColor(0,189,255,40)); // inside color of the border (light blue)
 
         // painter->drawRect(boundingRect());
         painter->drawRoundedRect(boundingRect(),8,8); // drawing the border in a smooth way
@@ -78,6 +78,15 @@ QVariant CircuitComponent::itemChange(GraphicsItemChange change, const QVariant 
 
         return QPointF(x,y);
     }
+
+    if(change == ItemPositionHasChanged) {
+        for(Pin &pin : pins) { // updating the wire position while moving
+            for(Wire *wire : pin.connectedWires)
+                wire->updatePosition();
+        }
+        updatePinNodes();
+    }
+
     return QGraphicsPixmapItem::itemChange(change,value);
 }
 
@@ -102,14 +111,28 @@ void CircuitComponent::keyPressEvent(QKeyEvent *event)
 
 void CircuitComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    setCursor(Qt::ClosedHandCursor); // when an element selected and user wants to drag
+    if (event->button() == Qt::LeftButton && hoveredPin) { // when hovered pin clicked to wiring...
+        // qDebug() << "Pin:" << hoveredPin->id << " clicked!\n";
+
+        SchematicScene *schematic = dynamic_cast<SchematicScene*>(scene());
+        if (schematic)
+            schematic->getWireManager()->pinClicked(hoveredPin);
+
+        event->accept();
+        return;
+    }
+    else
+        setCursor(Qt::ClosedHandCursor); // when an element selected and user wants to drag
 
     QGraphicsPixmapItem::mousePressEvent(event);
 }
 
 void CircuitComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
-    setCursor(Qt::OpenHandCursor); // when an element de-selected it would be back to normal
+    if (hoveredPin) // setting cursor to pen style
+        setCursor(getPencilCursor());
+    else
+        setCursor(Qt::OpenHandCursor); // when an element de-selected it would be back to normal
 
     QGraphicsPixmapItem::mouseReleaseEvent(event);
 }
@@ -117,6 +140,11 @@ void CircuitComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 void CircuitComponent::rotate()
 {
     this->setRotation(this->rotation() + 90);
+    updatePinNodes();
+    for(Pin &pin : pins) { // updating the wire position while rotating
+        for(Wire *wire : pin.connectedWires)
+            wire->updatePosition();
+    }
     update(); // comes from QGraphicsItem class which means the item needs to be repainted
 }
 
@@ -127,6 +155,12 @@ void CircuitComponent::mirrorHorizontal() // mirroring should fix
     transfer.scale(-1,1);
 
     setTransform(transfer);
+    updatePinNodes();
+
+    for(Pin &pin : pins) { // updating the wire position while mirroring
+        for(Wire *wire : pin.connectedWires)
+            wire->updatePosition();
+    }
 
     update(); // means the item needs to be repainted
 }
@@ -138,6 +172,12 @@ void CircuitComponent::mirrorVertical() // mirroring should fix
     transfer.scale(1,-1);
 
     setTransform(transfer);
+    updatePinNodes();
+
+    for(Pin &pin : pins) { // updating the wire position while mirroring
+        for(Wire *wire : pin.connectedWires)
+            wire->updatePosition();
+    }
 
     update(); // means the item needs to be repainted
 }
@@ -149,6 +189,8 @@ const QVector<Pin>& CircuitComponent::getPins() const
 
 void CircuitComponent::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 {
+    hoveredPin = nullptr;
+
     QPointF cursor = event->pos();
 
     bool changed = false;
@@ -156,8 +198,10 @@ void CircuitComponent::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 
     for (Pin &pin : pins) {
         bool isInside = pin.pinBox.contains(cursor);
-        if (isInside)
+        if (isInside) {
             cursorOnPin = true;
+            hoveredPin = &pin;
+        }
 
         if (pin.isHighlighted != isInside) {
             pin.isHighlighted = isInside;
@@ -184,4 +228,12 @@ void CircuitComponent::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
     update(); // means the item needs to be repainted
 
     QGraphicsPixmapItem::hoverLeaveEvent(event);
+}
+
+void CircuitComponent::updatePinNodes()
+{
+    for (Pin &pin : pins) {
+        if (pin.node)
+            pin.node->setPos(mapToScene(pin.connectionPoint));
+    }
 }
