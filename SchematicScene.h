@@ -3,6 +3,8 @@
 
 #include <QGraphicsScene>
 
+#include "WireManager.h"
+
 class SchematicScene : public QGraphicsScene{
     Q_OBJECT
 public:
@@ -11,6 +13,15 @@ public:
     void drawBackground(QPainter *painter,const QRectF &rect) override;
 
     void keyPressEvent(QKeyEvent *event) override;
+
+    WireManager* getWireManager();
+
+    // for wiring, when user press a pin, wiring starts
+    void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+
+private:
+    WireManager *wireManager;
 };
 
 #endif
