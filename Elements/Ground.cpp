@@ -9,14 +9,16 @@
 
 using namespace std;
 
-Ground::Ground() : CircuitComponent(QPixmap(":/resources/GND2.png"))
+Ground::Ground() : CircuitComponent(QPixmap(":/resources/GND.png"))
 {
     Ground::initializePins();
 }
 
 void Ground::initializePins()
 {
-    // pins.clear();
+    Pin *pin = new Pin(QRectF(21, 0, 9, 9),"ground");
 
-    pins.emplace_back(QRectF(21,0,9,9),"pin");
+    pin->connectionPoint = QPointF(25, 0);
+    pin->componentOwner = this;
+    pins.push_back(pin);
 }
