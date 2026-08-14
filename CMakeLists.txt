@@ -12,6 +12,7 @@ qt_add_executable(simulation_menu
     simulationmenu.h
     simulationmenu.ui
     resources.qrc
+    componentsearchdialog.h componentsearchdialog.cpp
 )
 
 target_link_libraries(simulation_menu

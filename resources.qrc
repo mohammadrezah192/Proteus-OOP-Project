@@ -1,0 +1,15 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/">
+    <file>icons/play.svg</file>
+    <file>icons/stop.svg</file>
+    <file>icons/zoomin.svg</file>
+    <file>icons/zoomout.svg</file>
+    <file>icons/100zoom.svg</file>
+    <file>icons/resistance.svg</file>
+    <file>icons/ground.svg</file>
+    <file>icons/capacitor.svg</file>
+    <file>icons/library.svg</file>
+    <file>icons/voltmeter.svg</file>
+    <file>icons/h.svg</file>
+</qresource>
+</RCC>

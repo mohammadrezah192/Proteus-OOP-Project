@@ -1,11 +1,14 @@
 #include "simulationmenu.h"
+#include "ComponentSearchDialog.h"
 #include <QLabel>
 #include <QIcon>
 
 simulationmenu::simulationmenu(QWidget *parent)
     : QWidget(parent), currentGridWidget(nullptr)
 {
-    this->setStyleSheet("simulationmenu { background-color: rgba(255, 255, 255, 1.0); }");
+    this->setStyleSheet(
+    "simulationmenu { background-color: rgba(255, 255, 255, 1.0); }"
+    );
     mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 753);//موقعیت تول بار
     mainLayout->setSpacing(0);// فاصله بین تول بار بالا صفحه و صفحه شطرنجی
@@ -75,6 +78,18 @@ void simulationmenu::createToolBar()
     simToolBar->addAction(libraryAction);
 
 
+    // اتصال کلیک دکمه به باز شدن پنجره جستجو
+    connect(libraryAction, &QAction::triggered, this, [this]() {
+        ComponentSearchDialog dialog(this);
+
+        // اگر کاربر روی قطعه‌ای دوبار کلیک کرد یا آن را انتخاب نمود
+        if (dialog.exec() == QDialog::Accepted) {
+            QString chosen = dialog.getSelectedComponent();
+
+            // اینجا قطعه انتخاب شده روی صفحه/بوم شطرنجی اضافه می‌شود
+            // مثلاً: scene->addComponent(chosen);
+        }
+    });
 
     mainLayout->addWidget(simToolBar);
 
