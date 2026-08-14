@@ -5,6 +5,7 @@
 simulationmenu::simulationmenu(QWidget *parent)
     : QWidget(parent), currentGridWidget(nullptr)
 {
+    this->setStyleSheet("simulationmenu { background-color: rgba(255, 255, 255, 1.0); }");
     mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 753);//موقعیت تول بار
     mainLayout->setSpacing(0);// فاصله بین تول بار بالا صفحه و صفحه شطرنجی
@@ -19,32 +20,42 @@ void simulationmenu::createToolBar()
     // رنگ و دیزاین تول بار
     simToolBar = new QToolBar(this);
     simToolBar->setStyleSheet(
-        "QToolBar { "
-        "   background-color: #eff6ff; "
-        "   border-bottom: 1px solid #e4e4e7; "
+        "   background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, "
+        "       stop: 0.0 rgba(202, 204, 255, 0.8), "
+        "       stop: 0.001 rgba(220, 221, 255, 0.8), "
+        "       stop: 0.5 rgba(229, 230, 255, 0.8), "
+        "       stop: 0.999 rgba(220, 221, 255, 0.8), "
+        "       stop: 1.0 rgba(202, 204, 255, 0.8)); "
+        "   border: none; "
         "   padding: 6px; "
         "   spacing: 12px; "
         "}"
         "QToolButton { "
-        "   background-color: #06b6d4; "
-        "   color: #18181b; "
-        "   border-radius: 4px; "
-        "   padding: 4px 8px; "
-        "   font-weight: 500; "
+        "   background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, "
+        "       stop: 0.0 rgba(255, 255, 255, 0.8), "
+        "       stop: 0.8 rgba(213, 231, 255, 0.8), "
+        "       stop: 1.0 rgba(185, 215, 255, 0.8)); "
+        "   border: none; "
+        "   padding: 8px 12px; "
         "}"
         "QToolButton:hover { "
-        "   background-color: #fef08a; "
+        "   background-color: rgba(154, 197, 255, 0.8); "
         "}"
         );
-    simToolBar->setMovable(false);
 
-
-    QAction *backAction = new QAction(QIcon(":/icons/new.png"), "Home", this);//نمایش ایکون کنار گزینه
-    simToolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    QAction *runAction = new QAction("Run", this);
-    QAction *stopAction = new QAction("Stop", this);
-    QAction *zoomInAction = new QAction("+", this);
-    QAction *zoomOutAction = new QAction("-", this);
+    simToolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    QAction *backAction = new QAction(QIcon(":/icons/h.svg"), "Home", this);
+    QAction *runAction = new QAction(QIcon(":/icons/play.svg"), "Run", this);
+    QAction *stopAction = new QAction(QIcon(":/icons/stop.svg"), "Stop", this);
+    QAction *zoominAction = new QAction(QIcon(":/icons/zoomin.svg"), "Zoom in", this);
+    QAction *zoomoutAction = new QAction(QIcon(":/icons/zoomout.svg"), "Zoom out", this);
+    QAction *zoomResetAction = new QAction(QIcon(":/icons/100zoom.svg"), "100% zoom", this);
+    QAction *resistanceAction = new QAction(QIcon(":/icons/resistance.svg"), "Resistance", this);
+    QAction *groundAction = new QAction(QIcon(":/icons/ground.svg"), "Ground", this);
+    QAction *capacitorAction = new QAction(QIcon(":/icons/capacitor.svg"), "capacitor", this);
+    QAction *libraryAction = new QAction(QIcon(":/icons/library.svg"), "Component Library", this);
+    QAction *voltmeterAction = new QAction(QIcon(":/icons/voltmeter.svg"), "voltge", this);
+    simToolBar->setIconSize(QSize(24, 24));
 
 
     simToolBar->addAction(backAction);
@@ -52,8 +63,17 @@ void simulationmenu::createToolBar()
     simToolBar->addAction(runAction);
     simToolBar->addAction(stopAction);
     simToolBar->addSeparator();
-    simToolBar->addAction(zoomInAction);
-    simToolBar->addAction(zoomOutAction);
+    simToolBar->addAction(zoominAction);
+    simToolBar->addAction(zoomoutAction);
+    simToolBar->addAction(zoomResetAction);
+    simToolBar->addSeparator();
+    simToolBar->addAction(resistanceAction);
+    simToolBar->addAction(groundAction);
+    simToolBar->addAction(capacitorAction);
+    simToolBar->addAction(voltmeterAction);
+    simToolBar->addSeparator();
+    simToolBar->addAction(libraryAction);
+
 
 
     mainLayout->addWidget(simToolBar);
@@ -71,7 +91,6 @@ void simulationmenu::setGridWidget(QWidget *gridWidget)
     currentGridWidget = gridWidget;
 
     if (currentGridWidget) {
-        // ویجت شطرنجی هم‌گروهی‌تان را درست زیر نوار ابزار شما سنجاق می‌کند
         mainLayout->addWidget(currentGridWidget);
     }
 }
